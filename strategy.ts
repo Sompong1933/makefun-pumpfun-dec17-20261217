@@ -50,6 +50,39 @@ export const DEFAULT_PARAMS: Params = {
   holdCap: 420, paceHoldCap: 220, cooldown: 75,
 };
 
+// Design notes, Dec 17 edition.
+//
+// Why a dip at all: buying the exact tape high pays the bonding
+// curve's steepest marginal price and leaves no room for the two-slot
+// latency the harness applies to every order. A curve that already
+// absorbed a small dip and printed fresh buys back near the high has
+// shown that later buyers still value it after the first rush, and
+// the entry price sits slightly below the prints that proved it.
+//
+// Why breadth over size: one large wallet can manufacture a climb on
+// a thin curve and exit into the next buyer. Counting distinct
+// wallets, capping any single wallet's share of the bought flow, and
+// requiring sellers to stay a minority filters most of that out
+// without needing to identify who anyone is.
+//
+// Why mechanical exits: the final window is chain data that does not
+// exist yet, so the exit rules cannot lean on a view of the market.
+// A fixed stop, a trailing stop armed only after real profit, a
+// partial bank into strength, and a hard time cap bound every trade
+// the same way whether the window is euphoric or dead.
+//
+// Why pace trades: the guardrail asks for round trips on at least
+// twenty coins. Waiting for twenty perfect core signals risks
+// finishing the window short of the bar, so a diluted version of the
+// same signal trades tiny size on schedule. The pace stake is small
+// enough that its losses are a rounding error next to one core win,
+// and its exits run on a shorter clock so slots free up quickly.
+//
+// Sizing stays far below the ten SOL paper stake: the binding
+// constraint is the one-percent-of-reserve order cap, not cash, and
+// the cash floor simply stops new entries if earlier trades went
+// badly enough that preserving the remainder beats another ticket.
+
 const LAMPORTS = 1_000_000_000;
 
 interface Print { slot: number; wallet: string; isBuy: boolean; sol: number; price: number }
